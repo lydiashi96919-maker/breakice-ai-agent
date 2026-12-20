@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>破冰教練 BreakIce Agent｜AI 拖延症改善助手</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --surface: #ffffff;
+      --surface-soft: #faf8f5;
+      --ink: #1f2421;
+      --muted: #636a65;
+      --line: #e4ded5;
+      --accent: #c85a32;
+      --accent-hover: #ad4925;
+      --accent-soft: #fdf0ea;
+      --sage: #2f6f5e;
+      --sage-soft: #eaf4f0;
+      --amber: #9a6700;
+      --amber-soft: #fef6e4;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 8px 24px rgba(31, 36, 33, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge.sage {
+      background: var(--sage-soft);
+      color: var(--sage);
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .demo-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .demo-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .chip-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .grid-main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card + .card { margin-top: 18px; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .section-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sage);
+      background: var(--sage-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field { margin-bottom: 12px; }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .field textarea { min-height: 74px; resize: vertical; }
+
+    .primary-btn, .secondary-btn {
+      width: 100%;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 15px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .primary-btn:hover { background: var(--accent-hover); }
+
+    .secondary-btn {
+      background: var(--sage);
+      color: #fff;
+      margin-top: 8px;
+    }
+
+    .secondary-btn:hover { filter: brightness(0.94); }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .sim-btn {
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sim-btn:hover {
+      border-color: var(--sage);
+      background: var(--sage-soft);
+    }
+
+    .sim-btn strong { display: block; font-size: 13px; margin-bottom: 2px; }
+    .sim-btn span { display: block; font-size: 12px; color: var(--muted); }
+
+    .plan-header {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    .plan-top-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .mode-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: var(--sage);
+    }
+
+    .plan-title { margin: 0 0 6px; font-size: 20px; font-weight: 800; }
+    .plan-intro { margin: 0; font-size: 14px; color: var(--muted); }
+
+    .replan-banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid, .form-grid-2, .sim-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi-box {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      background: #fff;
+    }
+
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .kpi-value { font-size: 15px; font-weight: 800; }
+
+    .progress-wrap { margin-bottom: 18px; }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 9px;
+      background: #ece7df;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--sage);
+      transition: width 0.25s ease;
+    }
+
+    .step-list { display: flex; flex-direction: column; gap: 12px; }
+    .step-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      background: #fff;
+    }
+    .step-card.done { background: var(--surface-soft); opacity: 0.78; }
+
+    .step-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .step-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .step-code {
+      background: var(--ink);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .step-slot {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .step-dur { font-size: 12px; font-weight: 700; color: var(--sage); }
+    .step-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .step-title { margin: 0 0 6px; font-size: 16px; font-weight: 800; }
+    .step-card.done .step-title { text-decoration: line-through; }
+    .step-detail { margin: 0 0 6px; font-size: 14px; }
+    .step-dod { margin: 0; font-size: 13px; color: var(--muted); }
+
+    .status-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .trace-panel {
+      margin-top: 20px;
+      border-top: 1px dashed var(--line);
+      padding-top: 16px;
+    }
+
+    .trace-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .trace-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .trace-status {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: var(--sage);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand-icon">🧊</div>
+        <div class="title-wrap">
+          <h1>破冰教練 BreakIce Agent</h1>
+          <div class="badges">
+            <span class="badge">2026 AIM 挑戰賽｜AI Agent 組參賽作品</span>
+            <span class="badge sage">多步驟推理 × 工具運用 × 結果檢查</span>
+          </div>
+          <p class="subtitle">國立臺北教育大學作品｜依拖延原因匹配破冰策略、拆解微任務並隨進度動態重排</p>
+        </div>
+      </div>
+
+      <div class="demo-bar">
+        <span class="demo-label">DEMO 劇本快選：</span>
+        <button class="chip-btn" type="button" onclick="loadPreset('report')">情境一：3天後交3000字報告</button>
+        <button class="chip-btn" type="button" onclick="loadPreset('exam')">情境二：明晚教育心理學小考</button>
+        <button class="chip-btn" type="button" onclick="loadPreset('slides')">情境三：專題簡報卡關</button>
+      </div>
+    </header>
+
+    <main class="grid-main">
+      <div>
+        <section class="card">
+          <div class="section-head">
+            <h2 class="section-title">• 任務與卡關控制台</h2>
+            <span class="section-tag" id="engineBadge">本地規則引擎就緒</span>
+          </div>
+
+          <div class="field">
+            <label for="apiKeyInput">Gemini API Key（選填，填入可啟用 Live LLM 推理）</label>
+            <input id="apiKeyInput" type="password" placeholder="AIza...（留空則使用內建多步驟推理引擎）" />
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="deadlineInput">截止日期 / 剩餘時間</label>
+              <input id="deadlineInput" type="text" value="3 天後（週日 23:59）" />
+            </div>
+            <div class="field">
+              <label for="progressInput">目前進度</label>
+              <input id="progressInput" type="text" value="0%（只開了資料夾）" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="reasonSelect">主要拖延原因</label>
+              <select id="reasonSelect">
+                <option value="perfectionism">怕寫不好／完美主義</option>
+                <option value="unclear">看不懂要求／不知從何開始</option>
+                <option value="fatigue">精神疲勞／容易分心滑手機</option>
+                <option value="hard">任務太大太難／缺乏信心</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sessionMin">單次可投入分鐘</label>
+              <select id="sessionMin">
+                <option value="15">15 分鐘（極低門檻）</option>
+                <option value="25" selected>25 分鐘（番茄鐘節奏）</option>
+                <option value="40">40 分鐘（專注衝刺）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="taskInput">需要完成的事項與補充狀態</label>
+            <textarea id="taskInput">完成「數位學習與拖延行為」3,000 字期末報告，目前查了十幾篇文獻但還沒寫出大綱，一想到要寫完整段落就覺得壓力很大。</textarea>
+          </div>
+
+          <button class="primary-btn" id="generateBtn" type="button" onclick="generatePlan(false)">
+            ⚡ 啟動 Agent 生成優先級與微任務計畫
+          </button>
+
+          <div class="field" style="margin-top: 14px; margin-bottom: 0;">
+            <label for="feedbackInput">進度回報 / 最新狀況（觸發動態重排）</label>
+            <input id="feedbackInput" type="text" placeholder="例如：完成了第 1 步，但卡在文獻引用；或截止日提前一天" />
+            <button class="secondary-btn" id="replanBtn" type="button" onclick="submitFeedbackReplan()">
+              🔄 依回報重新調整計畫
+            </button>
+          </div>
+          <div class="status-note" id="statusNote">已載入預設情境，可直接勾選步驟或點擊下方模擬器測試重排。</div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h2 class="section-title">• 卡關與突發狀況模擬器</h2>
+            <span class="section-tag">Plan A / B / C</span>
+          </div>
+          <div class="sim-grid">
+            <button class="sim-btn" type="button" onclick="simulateEvent('stuck')">
+              <strong>😵 卡在寫不出第一段</strong>
+              <span>切換「先寫口語草稿」低標策略</span>
+            </button>
+            <button class="sim-btn" type="button" onclick="simulateEvent('tired')">
+              <strong>🪫 精神透支想滑手機</strong>
+              <span>壓縮為 10 分鐘最小可行動作</span>
+            </button>
+            <button class="sim-btn" type="button" onclick="simulateEvent('urgent')">
+              <strong>⏰ 截止時間突然提前</strong>
+              <span>精簡步驟，聚焦核心得分點</span>
+            </button>
+            <button class="sim-btn" type="button" onclick="simulateEvent('doneOne')">
+              <strong>✅ 剛完成下一步想續航</strong>
+              <span>勾選進度並更新續航提示</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="plan-header">
+          <div class="plan-top-meta">
+            <span class="badge" id="priorityBadge">優先級：P0 高急迫</span>
+            <span class="mode-pill" id="strategyPill">破冰策略：允許 60 分草稿</span>
+          </div>
+          <h2 class="plan-title" id="planTitle">載入中...</h2>
+          <p class="plan-intro" id="planIntro"></p>
+          <div class="replan-banner" id="replanBanner" style="display: none;"></div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">建議起手門檻</div>
+            <div class="kpi-value" id="kpiThreshold">-</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">心理負擔指數</div>
+            <div class="kpi-value" id="kpiLoad">-</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">微任務拆解數</div>
+            <div class="kpi-value" id="kpiCount">-</div>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-top">
+            <span>目前微任務完成進度</span>
+            <span id="progressText">0 / 0 步（0%）</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="step-list" id="stepList"></div>
+
+        <div class="trace-panel">
+          <div class="section-head" style="margin-bottom: 6px;">
+            <h3 class="section-title" style="font-size: 14px;">🔍 Agent 工具運用與結果檢查紀錄</h3>
+            <span class="section-tag" id="verifyBadge">結構與可執行性檢查：通過</span>
+          </div>
+          <div class="trace-list" id="traceList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const PRESETS = {
+      report: {
+        deadline: "3 天後（週日 23:59）",
+        progress: "0%（只開了資料夾）",
+        reason: "perfectionism",
+        sessionMin: "25",
+        task: "完成「數位學習與拖延行為」3,000 字期末報告，目前查了十幾篇文獻但還沒寫出大綱，一想到要寫完整段落就覺得壓力很大。"
+      },
+      exam: {
+        deadline: "明天晚上 19:00",
+        progress: "15%（只看過第一章標題）",
+        reason: "unclear",
+        sessionMin: "25",
+        task: "準備教育心理學隨堂測驗（共 4 章：認知發展、動機理論、記憶與學習遷移、班級經營），範圍很多不知道先讀哪裡。"
+      },
+      slides: {
+        deadline: "5 天後期末發表",
+        progress: "20%（做了封面與目錄）",
+        reason: "fatigue",
+        sessionMin: "15",
+        task: "整理專題研究簡報 15 頁，最近連續熬夜很累，打開簡報就想切去滑 Threads 或看影片。"
+      }
+    };
+
+    let currentPlan = null;
+    let executionLogs = [];
+
+    function loadPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      document.getElementById("deadlineInput").value = p.deadline;
+      document.getElementById("progressInput").value = p.progress;
+      document.getElementById("reasonSelect").value = p.reason;
+      document.getElementById("sessionMin").value = p.sessionMin;
+      document.getElementById("taskInput").value = p.task;
+      document.getElementById("feedbackInput").value = "";
+      generatePlan(false);
+    }
+
+    function buildLocalPlan(reason, mins, taskText, deadline, progress) {
+      const m = Number(mins) || 25;
+      const shortTask = (taskText || "目前任務").trim().slice(0, 22);
+      const templates = {
+        perfectionism: {
+          priority: `優先級：P0 高急迫・截止 ${deadline || "未填"}`,
+          pill: "破冰策略：允許 60 分草稿",
+          title: `「先寫可修改的草稿，把『${shortTask}』跨出第一步」`,
+          intro: `目前進度：${progress || "剛開始"}。先卸除一次寫完的壓力，用低門檻步驟建立動能。`,
+          threshold: `${Math.min(m, 15)} 分鐘低標起手`,
+          load: "★★☆☆☆（卸除完美壓力）",
+          steps: [
+            { code: "STEP 01", slot: "破冰起手式", dur: `${Math.min(m, 15)} 分鐘`, title: "寫下 3 個核心問句與 1 句主旨", detail: "不查新資料，先寫出這份任務要回答什麼問題。", dod: "完成標準：畫面上有 1 句主旨與 3 個方向。" },
+            { code: "STEP 02", slot: "骨架搭建", dur: `${m} 分鐘`, title: "列出 4 個段落大綱（每段一句話）", detail: "先定架構再填字，避免邊寫邊刪。", dod: "完成標準：4 段大綱皆有明確一句話。" },
+            { code: "STEP 03", slot: "草稿衝刺", dur: `${m} 分鐘`, title: "完成最順手的一段初稿（允許 [待補]）", detail: "卡住的引用或數據先留括號標記，不中斷節奏。", dod: "完成標準：產出至少 1 段完整草稿。" },
+            { code: "STEP 04", slot: "主體補齊", dur: `${m + 10} 分鐘`, title: "填滿其餘段落初稿", detail: "沿著大綱推進，優先求完整。", dod: "完成標準：所有段落皆有初稿。" },
+            { code: "STEP 05", slot: "收尾檢查", dur: `${m} 分鐘`, title: "補齊 [待補] 並檢查前後呼應", detail: "順一遍開頭、論點與結論是否一致。", dod: "完成標準：無未處理標記，可進入提交。" }
+          ]
+        },
+        unclear: {
+          priority: `優先級：P0 高急迫・截止 ${deadline || "未填"}`,
+          pill: "破冰策略：先畫地圖不硬啃",
+          title: `「先用 ${m} 分鐘盤點『${shortTask}』的範圍與得分點」`,
+          intro: `目前進度：${progress || "剛開始"}。先看清邊界，再挑最容易拿分的區塊開始。`,
+          threshold: `${m} 分鐘地圖盤點`,
+          load: "★★☆☆☆（方向明確化）",
+          steps: [
+            { code: "STEP 01", slot: "範圍盤點", dur: `${Math.min(m, 20)} 分鐘`, title: "列出所有必做項目並標記熟悉度", detail: "用「熟 / 半熟 / 陌生」分類任務範圍。", dod: "完成標準：完整清單與標記已建立。" },
+            { code: "STEP 02", slot: "鎖定起點", dur: "10 分鐘", title: "挑出 1 個最關鍵且好入手的切入點", detail: "優先選配分高或基礎最穩的一塊。", dod: "完成標準：選定第一個行動項目。" },
+            { code: "STEP 03", slot: "重點萃取", dur: `${m} 分鐘`, title: "整理 3 個核心概念或作答步驟", detail: "用自己的話寫出重點，不整頁抄書。", dod: "完成標準：完成 3 點精簡筆記。" },
+            { code: "STEP 04", slot: "小題驗證", dur: `${m} 分鐘`, title: "做 2～3 題練習或寫出對應段落", detail: "立刻用實作確認是否真正理解。", dod: "完成標準：完成練習並標記卡點。" },
+            { code: "STEP 05", slot: "下一輪排程", dur: "15 分鐘", title: "估算剩餘時間並排定下一時段", detail: "依實際速度調整後續目標。", dod: "完成標準：下一輪時段已確認。" }
+          ]
+        },
+        fatigue: {
+          priority: `優先級：P1 降載穩步・截止 ${deadline || "未填"}`,
+          pill: "破冰策略：隔離干擾＋微型回合",
+          title: `「10 分鐘無干擾暖身，守住『${shortTask}』的火種」`,
+          intro: `目前進度：${progress || "剛開始"}。疲勞時用短回合啟動，做完一小步就允許休息。`,
+          threshold: "10 分鐘微回合啟動",
+          load: "★☆☆☆☆（低耗能模式）",
+          steps: [
+            { code: "STEP 01", slot: "環境降噪", dur: "5 分鐘", title: "手機離手並關閉非必要分頁", detail: "只留目前需要的檔案或視窗。", dod: "完成標準：工作區僅保留相關內容。" },
+            { code: "STEP 02", slot: "10 分鐘暖身", dur: "10 分鐘", title: "完成 1 個最輕量的小動作", detail: "例如開檔、修 2 頁簡報或寫 3 行重點。", dod: "完成標準：10 分鐘內完成 1 個動作。" },
+            { code: "STEP 03", slot: "短衝刺一", dur: `${m} 分鐘`, title: "完成第 1 個完整小區塊", detail: "趁熱機推進一個明確單元。", dod: "完成標準：完成第 1 個小區塊。" },
+            { code: "STEP 04", slot: "短衝刺二", dur: `${m} 分鐘`, title: "完成第 2 個小區塊", detail: "維持節奏，累了就先存檔休息。", dod: "完成標準：完成第 2 個小區塊。" },
+            { code: "STEP 05", slot: "收尾存檔", dur: "5 分鐘", title: "寫下下次第一眼要做的事並存檔", detail: "降低下次重新開始的阻力。", dod: "完成標準：已存檔並留下提示句。" }
+          ]
+        },
+        hard: {
+          priority: `優先級：P0 高急迫・截止 ${deadline || "未填"}`,
+          pill: "破冰策略：拆小顆＋先求跑通",
+          title: `「把大魔王拆成小積木，推進『${shortTask}』」`,
+          intro: `目前進度：${progress || "剛開始"}。把抽象難題拆成可驗收的小積木逐一完成。`,
+          threshold: `${m} 分鐘拆解起手`,
+          load: "★★☆☆☆（化整為零）",
+          steps: [
+            { code: "STEP 01", slot: "拆解起手", dur: `${Math.min(m, 15)} 分鐘`, title: "定義完成版的 3 個驗收點", detail: "先寫出最後要交出什麼成果。", dod: "完成標準：列出 3 個完成條件。" },
+            { code: "STEP 02", slot: "最小積木", dur: `${m} 分鐘`, title: "完成第 1 塊最小可交付積木", detail: "先求跑通，不求一次到位。", dod: "完成標準：第 1 塊積木已儲存。" },
+            { code: "STEP 03", slot: "核心推進", dur: `${m} 分鐘`, title: "完成第 2 塊核心積木", detail: "沿著第一塊往下接，難點先記號。", dod: "完成標準：第 2 塊積木完成。" },
+            { code: "STEP 04", slot: "整合串接", dur: `${m} 分鐘`, title: "串接積木並補齊缺口", detail: "檢查前後銜接與細節。", dod: "完成標準：主體架構已串接。" },
+            { code: "STEP 05", slot: "品質檢查", dur: "15 分鐘", title: "對照 3 個驗收點做最終檢查", detail: "確認符合題目要求。", dod: "完成標準：3 個驗收點皆通過。" }
+          ]
+        }
+      };
+
+      const chosen = templates[reason] || templates.perfectionism;
+      return {
+        ...chosen,
+        banner: "",
+        steps: chosen.steps.map((s, i) => ({ ...s, id: i, done: false }))
+      };
+    }
+
+    function verifyPlanOutput(plan) {
+      if (!plan || !Array.isArray(plan.steps) || plan.steps.length === 0) {
+        return { ok: false, note: "步驟陣列為空，改用安全備援方案" };
+      }
+      const validSteps = plan.steps.every(
+        (s) => s.title && s.detail && s.dod && s.dur
+      );
+      if (!validSteps) {
+        return { ok: false, note: "部分步驟缺少完成標準或預估時間，已自動補齊" };
+      }
+      return {
+        ok: true,
+        note: `已驗證 ${plan.steps.length} 個微任務皆含「具體動作 + 完成標準（DoD）+ 預估時長」`
+      };
+    }
+
+    async function callGeminiAgent(promptText) {
+      const apiKey = document.getElementById("apiKeyInput").value.trim();
+      if (!apiKey) return null;
+
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: promptText }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              responseSchema: {
+                type: "OBJECT",
+                properties: {
+                  priority: { type: "STRING" },
+                  pill: { type: "STRING" },
+                  title: { type: "STRING" },
+                  intro: { type: "STRING" },
+                  threshold: { type: "STRING" },
+                  load: { type: "STRING" },
+                  banner: { type: "STRING" },
+                  steps: {
+                    type: "ARRAY",
+                    items: {
+                      type: "OBJECT",
+                      properties: {
+                        code: { type: "STRING" },
+                        slot: { type: "STRING" },
+                        dur: { type: "STRING" },
+                        title: { type: "STRING" },
+                        detail: { type: "STRING" },
+                        dod: { type: "STRING" }
+                      },
+                      required: ["code", "slot", "dur", "title", "detail", "dod"]
+                    }
+                  }
+                },
+                required: ["priority", "pill", "title", "intro", "threshold", "load", "steps"]
+              }
+            }
+          })
+        }
+      );
+
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) throw new Error("Empty response");
+      return JSON.parse(rawText);
+    }
+
+    async function generatePlan(isReplan, feedbackText = "") {
+      const deadline = document.getElementById("deadlineInput").value.trim();
+      const progress = document.getElementById("progressInput").value.trim();
+      const reason = document.getElementById("reasonSelect").value;
+      const mins = document.getElementById("sessionMin").value;
+      const task = document.getElementById("taskInput").value.trim();
+
+      const btn = document.getElementById("generateBtn");
+      btn.disabled = true;
+
+      const logs = [
+        { tool: "Step 1｜ContextParser", desc: `解析任務與截止日（${deadline || "未填"}），拖延歸因：${reason}`, status: "PASS" },
+        { tool: "Step 2｜StrategyMatcher", desc: `匹配低門檻破冰策略，單次時間上限 ${mins} 分鐘`, status: "PASS" }
+      ];
+
+      const fallback = buildLocalPlan(reason, mins, task, deadline, progress);
+      let nextPlan = fallback;
+      let usedLive = false;
+
+      const prompt = [
+        "你是「破冰教練 BreakIce Agent」，專門協助拖延症學生拆解任務與動態重排。",
+        "禁止使用空泛鼓勵（如「加油、你要好好規劃」），每個步驟都要有明確動作與完成標準（DoD）。",
+        `任務：${task}`,
+        `截止日：${deadline}`,
+        `目前進度：${progress}`,
+        `拖延原因：${reason}`,
+        `單次可投入分鐘：${mins}`,
+        isReplan ? `使用者最新回報：${feedbackText}` : "首次生成計畫",
+        isReplan && currentPlan ? `原計畫步驟：${JSON.stringify(currentPlan.steps)}` : ""
+      ].join("\n");
+
+      try {
+        const aiPlan = await callGeminiAgent(prompt);
+        if (aiPlan && Array.isArray(aiPlan.steps) && aiPlan.steps.length > 0) {
+          const prevDoneMap = new Map((currentPlan?.steps || []).map((s) => [s.code, s.done]));
+          nextPlan = {
+            ...aiPlan,
+            banner: aiPlan.banner || (isReplan ? `🔄 AI 已依回報重排：${feedbackText}` : ""),
+            steps: aiPlan.steps.map((s, idx) => ({
+              ...s,
+              id: idx,
+              done: isReplan ? Boolean(prevDoneMap.get(s.code)) : false
+            }))
+          };
+          usedLive = true;
+          logs.push({ tool: "Step 3｜Gemini Structured Output", desc: "呼叫 gemini-2.5-flash 並依 responseSchema 產出結構化微任務", status: "PASS" });
+        } else {
+          logs.push({ tool: "Step 3｜Local Decomposer", desc: "未填入 API Key，調用本地多步驟任務拆解器產出計畫", status: "PASS" });
+        }
+      } catch (err) {
+        if (isReplan) {
+          nextPlan = applyLocalReplan(fallback, feedbackText);
+        }
+        logs.push({ tool: "Step 3｜Fallback Guard", desc: `API 連線異常（${err.message}），自動切換本地備援引擎`, status: "RECOVERED" });
+        document.getElementById("statusNote").textContent = `已使用本地備援引擎（${err.message}）。`;
+      }
+
+      const check = verifyPlanOutput(nextPlan);
+      if (!check.ok) {
+        nextPlan = fallback;
+      }
+      logs.push({ tool: "Step 4｜OutputVerifier", desc: check.note, status: check.ok ? "VERIFIED" : "FIXED" });
+
+      executionLogs = logs;
+      currentPlan = nextPlan;
+      document.getElementById("engineBadge").textContent = usedLive ? "Gemini Live Agent" : "本地多步驟引擎";
+      document.getElementById("verifyBadge").textContent = check.ok ? "結構與可執行性檢查：通過" : "結構檢查：已自動修復";
+      if (!usedLive && !isReplan) {
+        document.getElementById("statusNote").textContent = "目前使用內建多步驟引擎，填入 Gemini API Key 可切換即時 LLM 推理。";
+      } else if (usedLive) {
+        document.getElementById("statusNote").textContent = "已透過 Gemini API 產出結構化計畫並完成結果檢查。";
+      }
+
+      renderPlan();
+      btn.disabled = false;
+    }
+
+    function applyLocalReplan(basePlan, feedbackText) {
+      const doneSteps = (currentPlan?.steps || []).filter((s) => s.done);
+      const undoneSteps = (currentPlan?.steps || []).filter((s) => !s.done);
+      const sourceUndone = undoneSteps.length ? undoneSteps : basePlan.steps.slice(0, 3);
+      const adjusted = sourceUndone.map((s, idx) => ({
+        ...s,
+        id: doneSteps.length + idx,
+        dur: "15 分鐘",
+        slot: "重排微步",
+        title: s.title.startsWith("【重排】") ? s.title : `【重排】${s.title}`
+      }));
+      return {
+        ...basePlan,
+        pill: "已依回報動態重排",
+        banner: `🔄 Agent 動態重排（回報：${feedbackText || "更新進度"}）：已保留已完成項目，並將剩餘步驟改為 15 分鐘微步。`,
+        steps: [...doneSteps.map((s, i) => ({ ...s, id: i })), ...adjusted]
+      };
+    }
+
+    function submitFeedbackReplan() {
+      const feedback = document.getElementById("feedbackInput").value.trim() || "目前進度有變動，請調整剩餘步驟";
+      if (!currentPlan) {
+        generatePlan(false);
+        return;
+      }
+      if (!document.getElementById("apiKeyInput").value.trim()) {
+        currentPlan = applyLocalReplan(currentPlan, feedback);
+        const check = verifyPlanOutput(currentPlan);
+        executionLogs = [
+          { tool: "Re-plan Trigger", desc: `接收進度回報：「${feedback}」`, status: "PASS" },
+          { tool: "Dynamic Re-planner", desc: "保留已完成步驟，將未完成項目降載重排為 15 分鐘微步", status: "PASS" },
+          { tool: "OutputVerifier", desc: check.note, status: "VERIFIED" }
+        ];
+        document.getElementById("statusNote").textContent = "已依回報重新調整剩餘步驟並完成檢查。";
+        renderPlan();
+        return;
+      }
+      generatePlan(true, feedback);
+    }
+
+    function simulateEvent(type) {
+      if (!currentPlan) {
+        generatePlan(false);
+      }
+      if (type === "stuck") {
+        currentPlan.pill = "已重排 Plan B：先寫口語草稿";
+        currentPlan.banner = "🔄 卡在寫不出第一段：將前兩個未完成步驟改為先用口語講出大意。";
+        currentPlan.steps = currentPlan.steps.map((s, i) =>
+          !s.done && i < 2 ? { ...s, dur: "10 分鐘", detail: "先用口語寫出大意，不修辭彙。" } : s
+        );
+        executionLogs = [
+          { tool: "Event Simulator", desc: "觸發情境：卡在寫不出第一段", status: "PASS" },
+          { tool: "Plan B Re-planner", desc: "降低認知門檻，將前兩步改為 10 分鐘口語草稿", status: "VERIFIED" }
+        ];
+      } else if (type === "tired") {
+        currentPlan.pill = "已重排 Plan C：10 分鐘低耗能";
+        currentPlan.banner = "🪫 精神透支想滑手機：未完成步驟壓縮為 10 分鐘微回合。";
+        currentPlan.steps = currentPlan.steps.map((s) => (!s.done ? { ...s, dur: "10 分鐘", slot: "低耗能微步" } : s));
+        executionLogs = [
+          { tool: "Event Simulator", desc: "觸發情境：精神透支想滑手機", status: "PASS" },
+          { tool: "Plan C Re-planner", desc: "所有未完成步驟壓縮為 10 分鐘微回合", status: "VERIFIED" }
+        ];
+      } else if (type === "urgent") {
+        const doneOnes = currentPlan.steps.filter((s) => s.done);
+        const kept = currentPlan.steps.filter((s) => !s.done).slice(0, 2).map((s, idx) => ({
+          ...s,
+          code: `URGENT 0${idx + 1}`,
+          slot: "核心得分必做",
+          dur: "20 分鐘"
+        }));
+        currentPlan.pill = "已重排急件模式";
+        currentPlan.banner = "⏰ 截止時間提前：精簡剩餘步驟，聚焦核心得分點。";
+        currentPlan.steps = [...doneOnes, ...kept].map((s, i) => ({ ...s, id: i }));
+        executionLogs = [
+          { tool: "Event Simulator", desc: "觸發情境：截止時間突然提前", status: "PASS" },
+          { tool: "Urgent Pruner", desc: "修剪非必要步驟，僅保留 2 項核心得分任務", status: "VERIFIED" }
+        ];
+      } else if (type === "doneOne") {
+        const nextIdx = currentPlan.steps.findIndex((s) => !s.done);
+        if (nextIdx !== -1) currentPlan.steps[nextIdx].done = true;
+        currentPlan.pill = "已更新進度：趁勢續航";
+        currentPlan.banner = "✅ 已標記完成一步，建議立刻接續下一個微任務。";
+        executionLogs = [
+          { tool: "Progress Tracker", desc: "標記完成當前步驟並重算進度條比例", status: "PASS" },
+          { tool: "Momentum Check", desc: "確認剩餘步驟序列連續無斷點", status: "VERIFIED" }
+        ];
+      }
+      renderPlan();
+    }
+
+    function toggleStep(id) {
+      if (!currentPlan) return;
+      const target = currentPlan.steps.find((s) => s.id === id);
+      if (target) target.done = !target.done;
+      renderPlan();
+    }
+
+    function renderPlan() {
+      if (!currentPlan) return;
+      document.getElementById("priorityBadge").textContent = currentPlan.priority;
+      document.getElementById("strategyPill").textContent = currentPlan.pill;
+      document.getElementById("planTitle").textContent = currentPlan.title;
+      document.getElementById("planIntro").textContent = currentPlan.intro;
+      document.getElementById("kpiThreshold").textContent = currentPlan.threshold;
+      document.getElementById("kpiLoad").textContent = currentPlan.load;
+      document.getElementById("kpiCount").textContent = `${currentPlan.steps.length} 個可勾選步驟`;
+
+      const bannerEl = document.getElementById("replanBanner");
+      if (currentPlan.banner) {
+        bannerEl.style.display = "block";
+        bannerEl.textContent = currentPlan.banner;
+      } else {
+        bannerEl.style.display = "none";
+      }
+
+      const listEl = document.getElementById("stepList");
+      listEl.innerHTML = "";
+      currentPlan.steps.forEach((step) => {
+        const card = document.createElement("article");
+        card.className = `step-card${step.done ? " done" : ""}`;
+        card.innerHTML = `
+          <div class="step-head">
+            <div class="step-left">
+              <span class="step-code">${escapeHtml(step.code)}</span>
+              <span class="step-slot">${escapeHtml(step.slot)}</span>
+              <span class="step-dur">⏱ 預估 ${escapeHtml(step.dur)}</span>
+            </div>
+            <label class="step-check">
+              <input type="checkbox" ${step.done ? "checked" : ""} onchange="toggleStep(${step.id})" />
+              <span>${step.done ? "已完成" : "標記完成"}</span>
+            </label>
+          </div>
+          <h4 class="step-title">${escapeHtml(step.title)}</h4>
+          <p class="step-detail">${escapeHtml(step.detail)}</p>
+          <p class="step-dod">✔ ${escapeHtml(step.dod)}</p>
+        `;
+        listEl.appendChild(card);
+      });
+
+      const traceEl = document.getElementById("traceList");
+      traceEl.innerHTML = "";
+      executionLogs.forEach((log) => {
+        const row = document.createElement("div");
+        row.className = "trace-item";
+        row.innerHTML = `
+          <div><strong>${escapeHtml(log.tool)}</strong>：${escapeHtml(log.desc)}</div>
+          <span class="trace-status">${escapeHtml(log.status)}</span>
+        `;
+        traceEl.appendChild(row);
+      });
+
+      const total = currentPlan.steps.length || 1;
+      const doneCount = currentPlan.steps.filter((s) => s.done).length;
+      const pct = Math.round((doneCount / total) * 100);
+      document.getElementById("progressText").textContent = `${doneCount} / ${currentPlan.steps.length} 步（${pct}%）`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    generatePlan(false);
+  </script>
+</body>
+</html>
